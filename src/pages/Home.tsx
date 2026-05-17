@@ -3,7 +3,7 @@
 import { Droplets, LocateFixed, Thermometer, Wind } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
-import { Spinner } from "@/components/ui/spinner";
+import { Shimmer } from "@shimmer-from-structure/react";
 
 // Components
 import { Button } from "@/components/ui/button";
@@ -18,12 +18,12 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { Spinner } from "@/components/ui/spinner";
 
 // Others
 import { cn } from "@/lib/utils";
@@ -43,6 +43,7 @@ import Rain from "@/assets/weatherIcons/rain-icon.svg";
 import Snow from "@/assets/weatherIcons/clear-icon.svg";
 import Thunderstorm from "@/assets/weatherIcons/thunderstorm-icon.svg";
 import BgClear from "@/assets/background/bg-clear.jpg";
+import { weatherTemplate } from "@/data/weatherData";
 
 type WeatherParams = { city: string } | { lat: number; lng: number };
 
@@ -239,139 +240,126 @@ const Home = () => {
       )}
       style={{ backgroundImage: `url(${BgClear})` }}
     >
-      <Card
-        className={cn(
-          "relative p-0 rounded-2xl md:rounded-4xl bg-black/30 backdrop-blur-xs md:max-w-[70vw] xl:max-w-[65vw]",
-          "transition-all ease-linear duration-300",
-        )}
+      <Shimmer
+        loading={isLoading}
+        templateProps={{
+          weatherData: weatherData || weatherTemplate.weatherData,
+          weatherDailyData:
+            weatherDailyData || weatherTemplate.weatherDailyData,
+        }}
       >
-        <CardContent className="z-10 p-6 sm:p-10">
-          <Field orientation="vertical" className="flex items-center">
-            {/* Top: Location, search */}
-            <div className="flex flex-wrap-reverse items-start justify-between gap-4 md:flex-nowrap">
-              <div className="w-full">
-                <div className="text-4xl font-medium text-white text-start">
-                  {!weatherData?.name ? (
-                    <Skeleton className="w-full h-8 md:w-48" />
-                  ) : (
-                    weatherData.name
-                  )}
+        <Card
+          className={cn(
+            "relative p-0 rounded-2xl md:rounded-4xl bg-black/30 backdrop-blur-xs md:max-w-[70vw] xl:max-w-[65vw]",
+            "transition-all ease-linear duration-300",
+          )}
+        >
+          <CardContent className="z-10 p-6 sm:p-10">
+            <Field orientation="vertical" className="flex items-center">
+              {/* Top: Location, search */}
+              <div className="flex flex-wrap-reverse items-start justify-between gap-4 md:flex-nowrap">
+                <div className="w-full">
+                  <div className="text-4xl font-medium text-white text-start">
+                    {isLoading ? "Đang tải..." : weatherData?.name}
+                  </div>
+
+                  <div className="mt-3 text-white text-start text-wrap">
+                    {isLoading
+                      ? "Đang tải..."
+                      : `${currentDate} | ${currentTime}`}
+                  </div>
                 </div>
 
-                <div className="mt-3 text-white text-start text-wrap">
-                  {`${currentDate} | ${currentTime}`}
-                </div>
-              </div>
-
-              <div className="flex items-center justify-end w-full gap-3">
-                <ButtonGroup className="max-md:flex-1">
-                  <Input
-                    id="input-button-group"
-                    placeholder="Thành phố..."
-                    className="bg-white border-none focus-visible:ring-0"
-                    ref={inputRef}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        handleKeyDown(inputRef.current?.value || "");
-                      }
-                    }}
-                  />
-                  <Button
-                    className="border-primary"
-                    onClick={() => handleKeyDown(inputRef.current?.value || "")}
-                  >
-                    Tìm
-                  </Button>
-                </ButtonGroup>
-
-                <Button
-                  size="icon"
-                  className="border-primary"
-                  onClick={handleCurrentLocationClick}
+                <div
+                  className="flex items-center justify-end w-full gap-3"
+                  data-shimmer-ignore
                 >
-                  {isLoading ? (
-                    <Spinner data-icon="inline-start" />
-                  ) : (
-                    <LocateFixed />
-                  )}
-                </Button>
-              </div>
-            </div>
+                  <ButtonGroup className="max-md:flex-1">
+                    <Input
+                      id="input-button-group"
+                      placeholder="Thành phố..."
+                      className="bg-white border-none focus-visible:ring-0"
+                      ref={inputRef}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          handleKeyDown(inputRef.current?.value || "");
+                        }
+                      }}
+                    />
+                    <Button
+                      className="border-primary"
+                      onClick={() =>
+                        handleKeyDown(inputRef.current?.value || "")
+                      }
+                    >
+                      Tìm
+                    </Button>
+                  </ButtonGroup>
 
-            {/* Middle: Temp, wind, ... */}
-            <div className="flex items-center justify-between gap-4 mt-10 max-lg:mt-6 max-lg:items-start max-lg:flex-col-reverse">
-              {!weatherData?.main.temp &&
-              !weatherData?.weather[0].description ? (
-                <div className="flex flex-col w-full gap-2 basis-1/3">
-                  <Skeleton className="w-full h-8 md:w-48" />
-                  <Skeleton className="w-full h-4 md:w-48" />
+                  <Button
+                    size="icon"
+                    className="border-primary"
+                    onClick={handleCurrentLocationClick}
+                  >
+                    {isLoading ? (
+                      <Spinner data-icon="inline-start" />
+                    ) : (
+                      <LocateFixed />
+                    )}
+                  </Button>
                 </div>
-              ) : (
+              </div>
+
+              {/* Middle: Temp, wind, ... */}
+              <div className="flex items-center justify-between gap-4 mt-10 max-lg:mt-6 max-lg:items-center max-lg:flex-col-reverse">
                 <div className="flex flex-col items-start justify-start gap-3 basis-1/3">
-                  <div className="font-medium text-white max-lg:text-7xl text-9xl">
-                    {`${weatherData.main.temp}°`}
+                  <div className="w-[220px] font-medium text-white max-lg:text-7xl text-9xl">
+                    {`${weatherData?.main.temp}°`}
                   </div>
 
                   <div className="text-lg font-medium text-white max-lg:mb-0 max-lg:text-base max-lg:font-normal">
-                    <div className="text-white first-letter:capitalize text-wrap text-start">
-                      {weatherData.weather[0].description}
+                    <div className="w-[220px] text-white first-letter:capitalize text-wrap text-start max-lg:text-center">
+                      {weatherData?.weather[0].description}
                     </div>
                   </div>
                 </div>
-              )}
 
-              <div className="flex items-center justify-end w-full gap-8 basis-2/3 max-lg:justify-center max-lg:flex-col">
-                {!weatherData?.weather[0].icon ? (
-                  <Skeleton className="w-40 h-40 rounded-full" />
-                ) : (
+                <div className="flex items-center justify-end w-full gap-8 basis-2/3 max-lg:justify-center max-lg:flex-col">
                   <img
-                    src={allIcons[weatherData.weather[0].icon]}
+                    src={weatherData && allIcons[weatherData.weather[0].icon]}
                     alt="weather icon"
+                    width={160}
+                    height={160}
                     className="size-40 max-lg:size-36 2xl:size-56"
                   />
-                )}
 
-                {weatherData && (
                   <div className="flex flex-col gap-4 max-lg:hidden">
-                    {!weatherData.main.feels_like &&
-                    !weatherData.main.humidity &&
-                    !weatherData?.wind.speed ? (
-                      <div className="flex flex-col gap-2">
-                        <Skeleton className="w-48 h-4" />
-                        <Skeleton className="w-48 h-4" />
-                        <Skeleton className="w-48 h-4" />
-                      </div>
-                    ) : (
-                      <>
-                        <div className="flex items-center justify-start gap-2 text-white">
-                          <Thermometer />
-                          <div className="">{`Cảm giác như: ${weatherData.main.feels_like}°C`}</div>
-                        </div>
+                    <div className="flex items-center justify-start gap-2 text-white">
+                      <Thermometer />
+                      <div className="">{`Cảm giác như: ${weatherData?.main.feels_like}°C`}</div>
+                    </div>
 
-                        <div className="flex items-center justify-start gap-2 text-white">
-                          <Droplets />
-                          <div className="">{`Độ ẩm: ${weatherData.main.humidity}%`}</div>
-                        </div>
+                    <div className="flex items-center justify-start gap-2 text-white">
+                      <Droplets />
+                      <div className="">{`Độ ẩm: ${weatherData?.main.humidity}%`}</div>
+                    </div>
 
-                        <div className="flex items-center justify-start gap-2 text-white">
-                          <Wind />
-                          <div className="">{`Tốc độ gió: ${weatherData.wind.speed} km/h`}</div>
-                        </div>
-                      </>
-                    )}
+                    <div className="flex items-center justify-start gap-2 text-white">
+                      <Wind />
+                      <div className="">{`Tốc độ gió: ${weatherData?.wind.speed} km/h`}</div>
+                    </div>
                   </div>
-                )}
+                </div>
               </div>
-            </div>
 
-            {/* Bottom: Weather this week */}
-            {weatherDailyData?.length > 0 ? (
+              {/* Bottom: Weather this week */}
               <Card
                 className={cn(
-                  "bg-white/40 py-4 px-16 mt-10 ring-0 flex items-center justify-center backdrop-blur-2xs max-md:rounded-xl",
+                  "min-h-[240px] bg-white/40 py-4 px-16 mt-10 ring-0 flex items-center justify-center backdrop-blur-2xs max-md:rounded-xl",
                 )}
               >
                 <Carousel
+                  data-shimmer-no-children
                   opts={{
                     align: "start",
                     containScroll: "trimSnaps",
@@ -392,12 +380,13 @@ const Home = () => {
                                 {getWeekday(item.dt)}
                               </div>
 
-                              <div className="size-16">
-                                <img
-                                  src={allIcons[item.weather[0].icon]}
-                                  alt="weather icon"
-                                />
-                              </div>
+                              <img
+                                width={64}
+                                height={64}
+                                src={allIcons[item.weather[0].icon]}
+                                alt="weather icon"
+                                className="size-16"
+                              />
 
                               <div className="font-medium">
                                 {item.main.temp_min !== item.main.temp_max
@@ -428,18 +417,14 @@ const Home = () => {
                   <CarouselNext variant={"default"} />
                 </Carousel>
               </Card>
-            ) : (
-              <div className="mt-10">
-                <Skeleton className="w-full h-8" />
-              </div>
-            )}
 
-            <div className="mt-6 text-white">
-              © {new Date().getFullYear()} Được phát triển bởi Đơn Sắc ❤️
-            </div>
-          </Field>
-        </CardContent>
-      </Card>
+              <div className="mt-6 text-white">
+                © {new Date().getFullYear()} Được phát triển bởi Đơn Sắc ❤️
+              </div>
+            </Field>
+          </CardContent>
+        </Card>
+      </Shimmer>
     </div>
   );
 };
